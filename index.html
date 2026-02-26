@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Seznamka MVP</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div>
+        <p class="badge">MVP verze</p>
+        <h1>Seznamka Tajn</h1>
+        <p class="subtitle">
+          Najdi si sympatický protějšek podle věku, města a zájmů.
+        </p>
+      </div>
+      <button id="randomProfileBtn" class="secondary">Náhodný profil</button>
+    </header>
+
+    <main class="layout">
+      <section class="panel filters">
+        <h2>Filtr</h2>
+        <label>
+          Město
+          <select id="cityFilter">
+            <option value="">Všechna města</option>
+          </select>
+        </label>
+        <label>
+          Věk do
+          <input type="range" id="ageFilter" min="18" max="45" value="45" />
+          <span id="ageValue">45</span>
+        </label>
+        <button id="resetBtn" class="ghost">Reset filtru</button>
+      </section>
+
+      <section class="panel profile-card" aria-live="polite">
+        <img id="profileImage" src="" alt="Fotka uživatele" />
+        <div class="profile-content">
+          <h2 id="profileName"></h2>
+          <p id="profileMeta"></p>
+          <p id="profileBio"></p>
+          <div id="profileTags" class="tags"></div>
+        </div>
+        <div class="actions">
+          <button id="skipBtn" class="ghost">Přeskočit</button>
+          <button id="likeBtn" class="primary">❤️ Líbí se mi</button>
+        </div>
+      </section>
+
+      <section class="panel stats">
+        <h2>Statistiky</h2>
+        <p>Lajků dnes: <strong id="likesCount">0</strong></p>
+        <p>Matchů dnes: <strong id="matchesCount">0</strong></p>
+        <p id="statusMessage">Vyber profil a dej like.</p>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
