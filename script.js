@@ -1,163 +1,267 @@
-const profiles = [
-  {
-    id: 1,
-    name: "Tereza",
-    age: 27,
-    city: "Praha",
-    bio: "Miluju běh, brunch a víkendové výlety.",
-    tags: ["sport", "cestování", "kafe"],
-    image:
-      "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=900&q=80"
-  },
-  {
-    id: 2,
-    name: "Marek",
-    age: 31,
-    city: "Brno",
-    bio: "Programátor, deskovky a domácí pizza master.",
-    tags: ["IT", "deskovky", "jídlo"],
-    image:
-      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=900&q=80"
-  },
-  {
-    id: 3,
-    name: "Lenka",
-    age: 24,
-    city: "Ostrava",
-    bio: "Fotím koncerty a hledám parťáka na festivaly.",
-    tags: ["hudba", "foto", "festivaly"],
-    image:
-      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=80"
-  },
-  {
-    id: 4,
-    name: "David",
-    age: 29,
-    city: "Praha",
-    bio: "Rád vařím a učím se španělsky.",
-    tags: ["vaření", "jazyky", "film"],
-    image:
-      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=900&q=80"
-  }
+const STORAGE_KEYS = {
+  users: "seznamka_users",
+  session: "seznamka_session"
+};
+
+const demoProfiles = [
+  { id: "p1", name: "Tereza", age: 27, city: "Praha", bio: "Běh, brunch a víkendové výlety.", tags: ["sport", "cestování"], image: "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=900&q=80" },
+  { id: "p2", name: "Marek", age: 31, city: "Brno", bio: "Programátor, deskovky a domácí pizza.", tags: ["IT", "deskovky"], image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=900&q=80" },
+  { id: "p3", name: "Lenka", age: 24, city: "Ostrava", bio: "Fotím koncerty a jezdím na festivaly.", tags: ["hudba", "foto"], image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=80" },
+  { id: "p4", name: "David", age: 29, city: "Plzeň", bio: "Vaření, film a španělština.", tags: ["vaření", "film"], image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=900&q=80" }
 ];
 
-const cityFilter = document.getElementById("cityFilter");
-const ageFilter = document.getElementById("ageFilter");
-const ageValue = document.getElementById("ageValue");
-const resetBtn = document.getElementById("resetBtn");
-const randomProfileBtn = document.getElementById("randomProfileBtn");
+const el = {
+  authSection: document.getElementById("authSection"),
+  appSection: document.getElementById("appSection"),
+  sessionInfo: document.getElementById("sessionInfo"),
+  welcomeText: document.getElementById("welcomeText"),
+  logoutBtn: document.getElementById("logoutBtn"),
+  loginForm: document.getElementById("loginForm"),
+  registerForm: document.getElementById("registerForm"),
+  bioForm: document.getElementById("bioForm"),
+  loginEmail: document.getElementById("loginEmail"),
+  loginPassword: document.getElementById("loginPassword"),
+  registerName: document.getElementById("registerName"),
+  registerEmail: document.getElementById("registerEmail"),
+  registerPassword: document.getElementById("registerPassword"),
+  registerCity: document.getElementById("registerCity"),
+  registerAge: document.getElementById("registerAge"),
+  myBio: document.getElementById("myBio"),
+  cityFilter: document.getElementById("cityFilter"),
+  ageFilter: document.getElementById("ageFilter"),
+  ageValue: document.getElementById("ageValue"),
+  resetFilterBtn: document.getElementById("resetFilterBtn"),
+  profileImage: document.getElementById("profileImage"),
+  profileName: document.getElementById("profileName"),
+  profileMeta: document.getElementById("profileMeta"),
+  profileBio: document.getElementById("profileBio"),
+  profileTags: document.getElementById("profileTags"),
+  skipBtn: document.getElementById("skipBtn"),
+  likeBtn: document.getElementById("likeBtn"),
+  likesCount: document.getElementById("likesCount"),
+  matchesCount: document.getElementById("matchesCount"),
+  statusMessage: document.getElementById("statusMessage"),
+  toast: document.getElementById("toast")
+};
 
-const profileImage = document.getElementById("profileImage");
-const profileName = document.getElementById("profileName");
-const profileMeta = document.getElementById("profileMeta");
-const profileBio = document.getElementById("profileBio");
-const profileTags = document.getElementById("profileTags");
+let currentUser = null;
+let filteredProfiles = [...demoProfiles];
+let profileIndex = 0;
 
-const likeBtn = document.getElementById("likeBtn");
-const skipBtn = document.getElementById("skipBtn");
-const likesCount = document.getElementById("likesCount");
-const matchesCount = document.getElementById("matchesCount");
-const statusMessage = document.getElementById("statusMessage");
+function readUsers() {
+  return JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || "[]");
+}
 
-let filteredProfiles = [...profiles];
-let currentIndex = 0;
-let likes = 0;
-let matches = 0;
+function saveUsers(users) {
+  localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
+}
 
-function initCities() {
-  const cities = [...new Set(profiles.map((p) => p.city))];
+function hashPassword(password) {
+  return btoa(password);
+}
+
+function showToast(message) {
+  el.toast.textContent = message;
+  el.toast.classList.remove("hidden");
+  setTimeout(() => el.toast.classList.add("hidden"), 1800);
+}
+
+function setSession(email) {
+  localStorage.setItem(STORAGE_KEYS.session, email);
+}
+
+function clearSession() {
+  localStorage.removeItem(STORAGE_KEYS.session);
+}
+
+function getSessionEmail() {
+  return localStorage.getItem(STORAGE_KEYS.session);
+}
+
+function getUserByEmail(email) {
+  return readUsers().find((u) => u.email === email) || null;
+}
+
+function renderAuthState() {
+  const loggedIn = Boolean(currentUser);
+  el.authSection.classList.toggle("hidden", loggedIn);
+  el.appSection.classList.toggle("hidden", !loggedIn);
+  el.sessionInfo.classList.toggle("hidden", !loggedIn);
+
+  if (loggedIn) {
+    el.welcomeText.textContent = `Přihlášen: ${currentUser.name}`;
+    el.myBio.value = currentUser.bio || "";
+    el.likesCount.textContent = String(currentUser.likes || 0);
+    el.matchesCount.textContent = String(currentUser.matches || 0);
+    hydrateFilters();
+    applyFilters();
+  }
+}
+
+function hydrateFilters() {
+  const cities = [...new Set(demoProfiles.map((p) => p.city))];
+  el.cityFilter.innerHTML = '<option value="">Všechna města</option>';
   cities.forEach((city) => {
     const option = document.createElement("option");
     option.value = city;
     option.textContent = city;
-    cityFilter.appendChild(option);
+    el.cityFilter.appendChild(option);
   });
 }
 
 function applyFilters() {
-  const selectedCity = cityFilter.value;
-  const maxAge = Number(ageFilter.value);
+  const city = el.cityFilter.value;
+  const maxAge = Number(el.ageFilter.value);
 
-  filteredProfiles = profiles.filter((profile) => {
-    const cityMatch = selectedCity ? profile.city === selectedCity : true;
-    const ageMatch = profile.age <= maxAge;
-    return cityMatch && ageMatch;
+  filteredProfiles = demoProfiles.filter((profile) => {
+    const cityMatch = city ? profile.city === city : true;
+    return cityMatch && profile.age <= maxAge;
   });
 
-  currentIndex = 0;
+  profileIndex = 0;
   renderProfile();
 }
 
 function renderProfile() {
   if (!filteredProfiles.length) {
-    profileImage.src = "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=900&q=80";
-    profileName.textContent = "Žádný profil";
-    profileMeta.textContent = "Zkus změnit filtr.";
-    profileBio.textContent = "Pro aktuální kombinaci filtrů nemáme žádné kandidáty.";
-    profileTags.innerHTML = "";
-    statusMessage.textContent = "Filtry nevrátily žádné výsledky.";
+    el.profileImage.src = "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=900&q=80";
+    el.profileName.textContent = "Žádný profil";
+    el.profileMeta.textContent = "Změň filtr";
+    el.profileBio.textContent = "Pro zvolenou kombinaci filtrů nemáme kandidáty.";
+    el.profileTags.innerHTML = "";
     return;
   }
 
-  if (currentIndex >= filteredProfiles.length) {
-    currentIndex = 0;
-  }
-
-  const profile = filteredProfiles[currentIndex];
-  profileImage.src = profile.image;
-  profileName.textContent = profile.name;
-  profileMeta.textContent = `${profile.age} let • ${profile.city}`;
-  profileBio.textContent = profile.bio;
-  profileTags.innerHTML = profile.tags.map((tag) => `<span>#${tag}</span>`).join("");
-  statusMessage.textContent = "Vyber profil a dej like.";
+  if (profileIndex >= filteredProfiles.length) profileIndex = 0;
+  const p = filteredProfiles[profileIndex];
+  el.profileImage.src = p.image;
+  el.profileName.textContent = p.name;
+  el.profileMeta.textContent = `${p.age} let • ${p.city}`;
+  el.profileBio.textContent = p.bio;
+  el.profileTags.innerHTML = p.tags.map((tag) => `<span>#${tag}</span>`).join("");
 }
 
-function nextProfile() {
-  if (!filteredProfiles.length) return;
-  currentIndex += 1;
-  renderProfile();
+function persistCurrentUser() {
+  const users = readUsers();
+  const index = users.findIndex((u) => u.email === currentUser.email);
+  if (index !== -1) {
+    users[index] = currentUser;
+    saveUsers(users);
+  }
+}
+
+function handleRegister(event) {
+  event.preventDefault();
+  const users = readUsers();
+
+  const user = {
+    name: el.registerName.value.trim(),
+    email: el.registerEmail.value.trim().toLowerCase(),
+    passwordHash: hashPassword(el.registerPassword.value),
+    city: el.registerCity.value.trim(),
+    age: Number(el.registerAge.value),
+    bio: "",
+    likes: 0,
+    matches: 0
+  };
+
+  if (users.some((u) => u.email === user.email)) {
+    showToast("Email už existuje.");
+    return;
+  }
+
+  users.push(user);
+  saveUsers(users);
+  showToast("Registrace hotová. Teď se přihlas.");
+  el.registerForm.reset();
+}
+
+function handleLogin(event) {
+  event.preventDefault();
+  const email = el.loginEmail.value.trim().toLowerCase();
+  const passwordHash = hashPassword(el.loginPassword.value);
+  const user = getUserByEmail(email);
+
+  if (!user || user.passwordHash !== passwordHash) {
+    showToast("Špatný email nebo heslo.");
+    return;
+  }
+
+  currentUser = user;
+  setSession(user.email);
+  renderAuthState();
+  showToast("Přihlášení proběhlo.");
+  el.loginForm.reset();
+}
+
+function handleLogout() {
+  currentUser = null;
+  clearSession();
+  renderAuthState();
+  showToast("Odhlášeno.");
 }
 
 function handleLike() {
-  if (!filteredProfiles.length) return;
+  if (!currentUser || !filteredProfiles.length) return;
+  currentUser.likes += 1;
 
-  likes += 1;
-  likesCount.textContent = likes;
-
-  const isMatch = Math.random() > 0.55;
+  const isMatch = Math.random() > 0.6;
   if (isMatch) {
-    matches += 1;
-    matchesCount.textContent = matches;
-    statusMessage.textContent = `🎉 Match! ${filteredProfiles[currentIndex].name} ti napsal/a.`;
+    currentUser.matches += 1;
+    el.statusMessage.textContent = `🎉 Máš match s ${filteredProfiles[profileIndex].name}!`;
   } else {
-    statusMessage.textContent = "Like uložen, čekáme na odpověď.";
+    el.statusMessage.textContent = "Like uložen.";
   }
 
-  nextProfile();
-}
+  el.likesCount.textContent = String(currentUser.likes);
+  el.matchesCount.textContent = String(currentUser.matches);
+  persistCurrentUser();
 
-function randomizeProfile() {
-  if (!filteredProfiles.length) return;
-  currentIndex = Math.floor(Math.random() * filteredProfiles.length);
+  profileIndex += 1;
   renderProfile();
 }
 
-cityFilter.addEventListener("change", applyFilters);
-ageFilter.addEventListener("input", () => {
-  ageValue.textContent = ageFilter.value;
+function handleSaveBio(event) {
+  event.preventDefault();
+  if (!currentUser) return;
+  currentUser.bio = el.myBio.value.trim();
+  persistCurrentUser();
+  showToast("Bio uložené.");
+}
+
+function restoreSession() {
+  const email = getSessionEmail();
+  if (!email) return;
+  const user = getUserByEmail(email);
+  if (!user) {
+    clearSession();
+    return;
+  }
+  currentUser = user;
+}
+
+el.registerForm.addEventListener("submit", handleRegister);
+el.loginForm.addEventListener("submit", handleLogin);
+el.logoutBtn.addEventListener("click", handleLogout);
+el.likeBtn.addEventListener("click", handleLike);
+el.skipBtn.addEventListener("click", () => {
+  profileIndex += 1;
+  renderProfile();
+});
+el.bioForm.addEventListener("submit", handleSaveBio);
+
+el.ageFilter.addEventListener("input", () => {
+  el.ageValue.textContent = el.ageFilter.value;
   applyFilters();
 });
 
-resetBtn.addEventListener("click", () => {
-  cityFilter.value = "";
-  ageFilter.value = 45;
-  ageValue.textContent = "45";
+el.cityFilter.addEventListener("change", applyFilters);
+el.resetFilterBtn.addEventListener("click", () => {
+  el.cityFilter.value = "";
+  el.ageFilter.value = 50;
+  el.ageValue.textContent = "50";
   applyFilters();
 });
 
-likeBtn.addEventListener("click", handleLike);
-skipBtn.addEventListener("click", nextProfile);
-randomProfileBtn.addEventListener("click", randomizeProfile);
-
-initCities();
-renderProfile();
+restoreSession();
+renderAuthState();

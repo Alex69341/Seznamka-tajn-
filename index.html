@@ -3,60 +3,103 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Seznamka MVP</title>
+    <title>Seznamka Tajn - Advanced MVP</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <header class="hero">
+    <header class="topbar">
       <div>
-        <p class="badge">MVP verze</p>
+        <p class="badge">Advanced MVP</p>
         <h1>Seznamka Tajn</h1>
-        <p class="subtitle">
-          Najdi si sympatický protějšek podle věku, města a zájmů.
-        </p>
       </div>
-      <button id="randomProfileBtn" class="secondary">Náhodný profil</button>
+      <div id="sessionInfo" class="session hidden">
+        <span id="welcomeText"></span>
+        <button id="logoutBtn" class="ghost">Odhlásit</button>
+      </div>
     </header>
 
-    <main class="layout">
-      <section class="panel filters">
-        <h2>Filtr</h2>
-        <label>
-          Město
-          <select id="cityFilter">
-            <option value="">Všechna města</option>
-          </select>
-        </label>
-        <label>
-          Věk do
-          <input type="range" id="ageFilter" min="18" max="45" value="45" />
-          <span id="ageValue">45</span>
-        </label>
-        <button id="resetBtn" class="ghost">Reset filtru</button>
+    <main class="container">
+      <section id="authSection" class="card auth-grid">
+        <article>
+          <h2>Přihlášení</h2>
+          <form id="loginForm" class="form">
+            <label>Email
+              <input type="email" id="loginEmail" required />
+            </label>
+            <label>Heslo
+              <input type="password" id="loginPassword" required minlength="6" />
+            </label>
+            <button type="submit" class="primary">Přihlásit</button>
+          </form>
+        </article>
+
+        <article>
+          <h2>Registrace</h2>
+          <form id="registerForm" class="form">
+            <label>Jméno
+              <input type="text" id="registerName" required />
+            </label>
+            <label>Email
+              <input type="email" id="registerEmail" required />
+            </label>
+            <label>Heslo
+              <input type="password" id="registerPassword" required minlength="6" />
+            </label>
+            <label>Město
+              <input type="text" id="registerCity" required />
+            </label>
+            <label>Věk
+              <input type="number" id="registerAge" min="18" max="90" required />
+            </label>
+            <button type="submit" class="secondary">Vytvořit účet</button>
+          </form>
+        </article>
       </section>
 
-      <section class="panel profile-card" aria-live="polite">
-        <img id="profileImage" src="" alt="Fotka uživatele" />
-        <div class="profile-content">
-          <h2 id="profileName"></h2>
-          <p id="profileMeta"></p>
-          <p id="profileBio"></p>
-          <div id="profileTags" class="tags"></div>
-        </div>
-        <div class="actions">
-          <button id="skipBtn" class="ghost">Přeskočit</button>
-          <button id="likeBtn" class="primary">❤️ Líbí se mi</button>
-        </div>
-      </section>
+      <section id="appSection" class="hidden">
+        <div class="layout">
+          <aside class="card panel">
+            <h3>Vyhledávání</h3>
+            <label>Město
+              <select id="cityFilter">
+                <option value="">Všechna města</option>
+              </select>
+            </label>
+            <label>Max. věk: <span id="ageValue">50</span>
+              <input type="range" id="ageFilter" min="18" max="90" value="50" />
+            </label>
+            <button id="resetFilterBtn" class="ghost">Reset</button>
+          </aside>
 
-      <section class="panel stats">
-        <h2>Statistiky</h2>
-        <p>Lajků dnes: <strong id="likesCount">0</strong></p>
-        <p>Matchů dnes: <strong id="matchesCount">0</strong></p>
-        <p id="statusMessage">Vyber profil a dej like.</p>
+          <section class="card profile">
+            <img id="profileImage" alt="Profilová fotka" />
+            <h2 id="profileName"></h2>
+            <p id="profileMeta"></p>
+            <p id="profileBio"></p>
+            <div id="profileTags" class="tags"></div>
+            <div class="row">
+              <button id="skipBtn" class="ghost">Přeskočit</button>
+              <button id="likeBtn" class="primary">❤️ Like</button>
+            </div>
+          </section>
+
+          <aside class="card panel">
+            <h3>Tvoje statistiky</h3>
+            <p>Lajků: <strong id="likesCount">0</strong></p>
+            <p>Matchů: <strong id="matchesCount">0</strong></p>
+            <p id="statusMessage">Vyber profil.</p>
+            <hr />
+            <h4>Moje bio</h4>
+            <form id="bioForm" class="form compact">
+              <textarea id="myBio" rows="4" placeholder="Napiš něco o sobě..."></textarea>
+              <button type="submit" class="secondary">Uložit bio</button>
+            </form>
+          </aside>
+        </div>
       </section>
     </main>
 
+    <div id="toast" class="toast hidden"></div>
     <script src="script.js"></script>
   </body>
 </html>
